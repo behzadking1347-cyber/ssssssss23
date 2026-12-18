@@ -2,6 +2,9 @@ name: Lichess Bot 9
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
+    - cron: '0 14 * * *'
 
 permissions:
   contents: read
@@ -69,37 +72,21 @@ jobs:
             echo "::warning::this Lichess token has no team:write scope, so team join will be refused"
           fi
 
-      - name: Join the team
-        env:
-          BOT_TOKEN: ${{ secrets.LICHESS_BOT_TOKEN_9 }}
-          TEAM_ID: "piIznWvF"
-        run: |
-          code=$(curl -s -o team.json -w "%{http_code}" -X POST "https://lichess.org/team/$TEAM_ID/join" \
-            -H "Authorization: Bearer $BOT_TOKEN" \
-            -H "Content-Type: application/x-www-form-urlencoded" \
-            --data-urlencode "message=Automated bot joining the team for the team battle." || true)
-          echo "join team $TEAM_ID -> HTTP $code"; head -c 200 team.json; echo
-          case "$code" in
-            200|400) echo "team join ok" ;;
-            403) echo "::warning::team join refused (HTTP 403) - the Lichess token of this bot needs the team:write scope, or the team only accepts invited members. The bot keeps running but its games will not count for the team." ;;
-            404) echo "::warning::team $TEAM_ID was not found - check the team link in the panel." ;;
-            *) echo "::warning::team join failed (HTTP $code) - the bot keeps running." ;;
-          esac
-
       - name: Join the tournament
         env:
           BOT_TOKEN: ${{ secrets.LICHESS_BOT_TOKEN_9 }}
-          TOURNAMENT_ID: "icuc5Iha"
+          TOURNAMENT_ID: "IMnDmHYk"
         run: |
           joined=""
           for attempt in 1 2 3; do
             code=$(curl -s -o join.json -w "%{http_code}" -X POST "https://lichess.org/api/tournament/$TOURNAMENT_ID/join" -H "Authorization: Bearer $BOT_TOKEN" || true)
             echo "join attempt $attempt -> HTTP $code"; head -c 200 join.json; echo
-            if [ "$code" = "200" ] || [ "$code" = "400" ]; then joined="yes"; break; fi
+            if [ "$code" = "200" ]; then joined="yes"; break; fi
+            if [ "$code" = "400" ] && grep -qi "already" join.json; then joined="yes"; break; fi
             sleep 20
           done
           if [ -z "$joined" ]; then
-            echo "::warning::could not join the tournament (HTTP $code) - check the link and the tournament:write scope; in a team battle the bot must be a team member first. The bot keeps running."
+            echo "::warning::could not join the tournament (HTTP $code) - if the line above says the tournament no longer exists, put a fresh tournament link in the panel; in a team battle the bot must be a team member first. The bot keeps running."
           fi
 
       - name: Play chess
