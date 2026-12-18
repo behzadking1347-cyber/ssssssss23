@@ -14,7 +14,7 @@ engine:
     Threads: 2
     Hash: 256
     UCI_LimitStrength: true
-    UCI_Elo: 2500
+    UCI_Elo: 2570
     UCI_ShowWDL: true
 
 abort_time: 30
@@ -44,8 +44,6 @@ challenge:
   variants:
     - standard
   time_controls:
-    - bullet
-    - blitz
     - rapid
   modes:
     - rated
