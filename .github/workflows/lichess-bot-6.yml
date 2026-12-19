@@ -75,7 +75,7 @@ jobs:
       - name: Join the tournament
         env:
           BOT_TOKEN: ${{ secrets.LICHESS_BOT_TOKEN_6 }}
-          TOURNAMENT_ID: "IMnDmHYk"
+          TOURNAMENT_ID: "1j34WKIP"
         run: |
           joined=""
           for attempt in 1 2 3; do
