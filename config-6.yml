@@ -7,7 +7,7 @@ engine:
   protocol: "uci"
   ponder: true
   draw_or_resign:
-    resign_enabled: false
+    resign_enabled: true
     offer_draw_enabled: true
   uci_options:
     Move Overhead: 500
@@ -46,10 +46,8 @@ challenge:
   time_controls:
     - bullet
     - blitz
-    - rapid
   modes:
     - rated
-    - casual
   bullet_requires_increment: false
   max_simultaneous_games_per_user: 5
 
